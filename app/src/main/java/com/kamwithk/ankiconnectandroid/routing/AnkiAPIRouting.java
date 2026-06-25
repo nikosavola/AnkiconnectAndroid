@@ -15,9 +15,6 @@ import com.kamwithk.ankiconnectandroid.request_parsers.MediaRequest;
 
 import fi.iki.elonen.NanoHTTPD;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -107,22 +104,10 @@ public class AnkiAPIRouting {
             Log.d("AnkiConnectAndroid", "response json: " + response);
             return returnResponse(response);
         } catch (Exception e) {
+            Log.w("AnkiConnectAndroid", "Request failed", e);
             Map<String, String> response = new HashMap<>();
             response.put("result", null);
-
-            StringWriter sw = new StringWriter();
-            try {
-                try (PrintWriter pw = new PrintWriter(sw)) {
-                    e.printStackTrace(pw);
-                }
-                response.put("error", e.getMessage() + sw);
-            } finally {
-                try {
-                    sw.close();
-                } catch (IOException ex) {
-                    ex.printStackTrace();
-                }
-            }
+            response.put("error", e.getMessage());
             return newFixedLengthResponse(NanoHTTPD.Response.Status.OK, "text/json", Parser.gson.toJson(response));
         }
     }
