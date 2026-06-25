@@ -213,7 +213,11 @@ public class LocalAudioAPIRouting {
     }
 
     private String getReading(Map<String, List<String>> parameters) {
-        return Objects.requireNonNull(parameters.get("reading")).get(0);
+        List<String> reading = parameters.get("reading");
+        if (reading == null || reading.isEmpty()) {
+            throw new IllegalArgumentException("Missing required parameter: reading");
+        }
+        return reading.get(0);
     }
 
     private List<String> getUser(Map<String, List<String>> parameters) {
