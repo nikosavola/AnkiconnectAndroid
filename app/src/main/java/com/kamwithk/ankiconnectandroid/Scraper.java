@@ -90,27 +90,29 @@ public class Scraper {
         return input.replaceAll("^[ \t]+|[ \t]+$", "");
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
-    private String extractURL(Element span) {
+    private String extractURL(Element span) throws IOException {
         String play = span.attr("onclick");
 
         Pattern pattern = Pattern.compile("([^',\\(\\)]+)");
         Matcher m = pattern.matcher(play);
 
 //        Go to third occurrence
-        m.find();
-        m.find();
-        m.find();
+        for (int i = 0; i < 3; i++) {
+            if (!m.find()) {
+                throw new IOException("Forvo HTML layout changed: expected at least 3 pattern groups in onclick");
+            }
+        }
 
         String file = new String(Base64.decode(m.group(), Base64.DEFAULT), StandardCharsets.UTF_8);
         return AUDIO_HTTP_HOST + "/mp3/" + file;
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
-    private String extractUsername(String text) {
+    private String extractUsername(String text) throws IOException {
         Pattern pattern = Pattern.compile("Pronunciation by([^(]+)\\(");
         Matcher matcher = pattern.matcher(strip(text));
-        matcher.find();
+        if (!matcher.find()) {
+            throw new IOException("Forvo HTML layout changed: could not extract username");
+        }
 
         return strip(Objects.requireNonNull(matcher.group(1)));
     }
