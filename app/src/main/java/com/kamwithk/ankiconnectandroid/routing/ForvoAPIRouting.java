@@ -26,11 +26,9 @@ public class ForvoAPIRouting {
 
 //    Term can also be named expression (older versions)
     private String getTerm(List<String> term, List<String> expression) {
-        try {
-            return term.get(0);
-        } catch (NullPointerException e) {
-            return expression.get(0);
-        }
+        if (term != null && !term.isEmpty()) return term.get(0);
+        if (expression != null && !expression.isEmpty()) return expression.get(0);
+        throw new IllegalArgumentException("Missing required parameter: term or expression");
     }
 
     public NanoHTTPD.Response getAudio(String word, String reading) throws IOException {

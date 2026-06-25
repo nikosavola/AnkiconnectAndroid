@@ -205,11 +205,11 @@ public class LocalAudioAPIRouting {
     }
 
     private String getTerm(Map<String, List<String>> parameters) {
-        try {
-            return parameters.get("term").get(0);
-        } catch (NullPointerException e) {
-            return parameters.get("expression").get(0);
-        }
+        List<String> term = parameters.get("term");
+        if (term != null && !term.isEmpty()) return term.get(0);
+        List<String> expr = parameters.get("expression");
+        if (expr != null && !expr.isEmpty()) return expr.get(0);
+        throw new IllegalArgumentException("Missing required parameter: term or expression");
     }
 
     private String getReading(Map<String, List<String>> parameters) {
