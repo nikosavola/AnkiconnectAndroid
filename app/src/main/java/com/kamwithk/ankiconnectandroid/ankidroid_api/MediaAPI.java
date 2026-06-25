@@ -24,6 +24,10 @@ public class MediaAPI {
     private Context context;
     private final AddContentApi api;
 
+    private static final int CONNECT_TIMEOUT_MS = 10_000;
+    private static final int READ_TIMEOUT_MS = 30_000;
+    private static final int MAX_MEDIA_BYTES = 50 * 1024 * 1024; // 50 MB
+
     public MediaAPI(Context context) {
         this.context = context;
         api = new AddContentApi(context);
@@ -79,16 +83,22 @@ public class MediaAPI {
     public byte[] downloadMediaFile(String audioUri) throws IOException {
         URL url = new URL(audioUri);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        conn.setReadTimeout(READ_TIMEOUT_MS);
 
         try (InputStream in = conn.getInputStream()) {
             try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[1024 * 5];
                 int bytesRead;
+                int total = 0;
                 while ((bytesRead = in.read(buffer)) != -1) {
+                    total += bytesRead;
+                    if (total > MAX_MEDIA_BYTES) {
+                        throw new IOException("Media response exceeds maximum allowed size of " + MAX_MEDIA_BYTES + " bytes");
+                    }
                     out.write(buffer, 0, bytesRead);
                 }
-                byte[] data = out.toByteArray();
-                return data;
+                return out.toByteArray();
             }
         }
     }
