@@ -148,10 +148,10 @@ public class NoteRequest {
                     duplicateScopeDeckName = duplicateDeckName.getAsString();
                 }
             }
-            if (duplicateScopeObject.has("deckName")) {
+            if (duplicateScopeObject.has("checkChildren")) {
                 duplicateScopeCheckChildren = duplicateScopeObject.get("checkChildren").getAsBoolean();
             }
-            if (duplicateScopeObject.has("deckName")) {
+            if (duplicateScopeObject.has("checkAllModels")) {
                 duplicateScopeCheckAllModels = duplicateScopeObject.get("checkAllModels").getAsBoolean();
             }
         }
