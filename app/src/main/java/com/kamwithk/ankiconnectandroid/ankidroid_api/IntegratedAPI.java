@@ -78,6 +78,9 @@ public class IntegratedAPI {
         ArrayList<Long> checksums = new ArrayList<>(notesToTest.size());
         ArrayList<Boolean> canAddNote = new ArrayList<>(notesToTest.size());
         NoteRequest.NoteOptions noteOptions = notesToTest.get(0).getOptions();
+        if (noteOptions == null) {
+            noteOptions = new NoteRequest.NoteOptions(false, "collection", null, false, false);
+        }
 
         // If duplicate scope is "deck" or "deck root", we need to get extra information to figure out if DID matches.
         // If duplicate scope is "deck root" we need to include children, noteOptions.getDeckName() will not be null
