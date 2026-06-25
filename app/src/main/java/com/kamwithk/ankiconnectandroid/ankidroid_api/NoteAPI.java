@@ -107,15 +107,11 @@ public class NoteAPI {
         );
 
         if (cursor != null) {
-            if (!cursor.moveToFirst()) {
-                return noteIds;
+            try (cursor) {
+                while (cursor.moveToNext()) {
+                    noteIds.add(cursor.getLong(0));
+                }
             }
-            for (int i = 0; i < cursor.getCount(); i++) {
-                long id = cursor.getLong(0);
-                noteIds.add(id);
-                cursor.moveToNext();
-            }
-            cursor.close();
         }
 
         return noteIds;
