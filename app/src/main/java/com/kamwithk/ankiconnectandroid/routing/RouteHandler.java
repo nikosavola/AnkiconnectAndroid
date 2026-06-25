@@ -21,7 +21,7 @@ import fi.iki.elonen.router.RouterNanoHTTPD;
 
 public class RouteHandler extends RouterNanoHTTPD.DefaultHandler {
 
-    private APIHandler apiHandler = null;
+    private volatile APIHandler apiHandler = null;
     private static final String PRIVATE_NETWORK_ACCESS_REQUEST = "Access-Control-Request-Private-Network";
     private static final String PRIVATE_NETWORK_ACCESS_RESPONSE = "Access-Control-Allow-Private-Network";
 
@@ -49,7 +49,11 @@ public class RouteHandler extends RouterNanoHTTPD.DefaultHandler {
 //        Setup
         Context context = uriResource.initParameter(0, Context.class);
         if (apiHandler == null) {
-            apiHandler = new APIHandler(new IntegratedAPI(context), context);
+            synchronized (this) {
+                if (apiHandler == null) {
+                    apiHandler = new APIHandler(new IntegratedAPI(context), context);
+                }
+            }
         }
 
 //        Enforce UTF-8 encoding (response doesn't always contain by default)

@@ -12,7 +12,7 @@ import fi.iki.elonen.router.RouterNanoHTTPD;
 
 
 public class LocalAudioRouteHandler extends RouterNanoHTTPD.DefaultHandler {
-    private LocalAudioAPIRouting routing = null;
+    private volatile LocalAudioAPIRouting routing = null;
 
     public LocalAudioRouteHandler() {
         super();
@@ -37,8 +37,12 @@ public class LocalAudioRouteHandler extends RouterNanoHTTPD.DefaultHandler {
         // setup ???
         // TODO this looks like a hack (same with the main handler!)
         if (routing == null) {
-            Context context = uriResource.initParameter(0, Context.class); // ???
-            routing = new LocalAudioAPIRouting(context);
+            synchronized (this) {
+                if (routing == null) {
+                    Context context = uriResource.initParameter(0, Context.class); // ???
+                    routing = new LocalAudioAPIRouting(context);
+                }
+            }
         }
 
         String uri = session.getUri();
