@@ -58,7 +58,9 @@ public class MediaAPI {
         Uri returnUri = contentResolver.insert(FlashCardsContract.AnkiMedia.CONTENT_URI, contentValues);
 
 //        Remove temporary file
-        file.deleteOnExit();
+        if (!file.delete()) {
+            Log.w("AnkiConnectAndroid", "Could not delete temp file: " + file.getAbsolutePath());
+        }
 
         return new File(returnUri.getPath()).toString().substring(1);
     }
