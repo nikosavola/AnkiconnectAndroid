@@ -67,6 +67,9 @@ public class LocalAudioAPIRouting {
     // sourceIdToSource is a LinkedHashMap to preserve insertion order
     private final LinkedHashMap<String, LocalAudioSource> sourceIdToSource;
 
+    private volatile EntriesDatabase dbInstance = null;
+    private volatile String dbInstancePath = null;
+
     public LocalAudioAPIRouting(Context context) {
         this.context = context;
 
@@ -79,8 +82,7 @@ public class LocalAudioAPIRouting {
         this.sourceIdToSource.put("jpod_alternate", new JPodAltAudioSource());
     }
 
-    private EntriesDatabase getDB() {
-        // TODO global instance?
+    private String resolveDbPath() {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         final File externalFilesDir = context.getExternalFilesDir(null);
         final String preferredStorageDevicePath = sharedPreferences.getString("storage_location", "");
@@ -90,13 +92,23 @@ public class LocalAudioAPIRouting {
 
         // If the preferences point to a file store that no longer is available
         // Attempt the default externalFilesDir set by the OS.
-        if (!Files.isReadable(preferredPath)){
+        if (!Files.isReadable(preferredPath)) {
             preferredPath = Paths.get(externalFilesDir.getAbsolutePath(), "android.db");
         }
 
-        EntriesDatabase db = Room.databaseBuilder(context,
-                EntriesDatabase.class, preferredPath.toString()).build();
-        return db;
+        return preferredPath.toString();
+    }
+
+    private synchronized EntriesDatabase getDB() {
+        String currentPath = resolveDbPath();
+        if (dbInstance == null || !currentPath.equals(dbInstancePath)) {
+            if (dbInstance != null) {
+                dbInstance.close();
+            }
+            dbInstance = Room.databaseBuilder(context, EntriesDatabase.class, currentPath).build();
+            dbInstancePath = currentPath;
+        }
+        return dbInstance;
     }
 
     public NanoHTTPD.Response getAudioSourcesHandleError(Map<String, List<String>> parameters) {
